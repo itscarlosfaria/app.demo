@@ -4,11 +4,11 @@ Driver-facing demo for the emergency vehicle tracker. Open it in iPhone Safari.
 
 ## What it shows
 
-1. Turn-by-turn directions on a sample drive through Placentia.
-2. Your location stays on the blue dot.
-3. When **Medic 3** comes within **300 yards**, the app identifies the ambulance and shows it in red.
+1. Turn-by-turn directions on a shorter sample drive through Placentia.
+2. Your location stays on the blue dot, with a red 500-yard circle around it.
+3. When **Medic 3** comes within **500 yards**, the app identifies the ambulance and shows it in red.
 
-Vehicle locations in this demo are simulated so the 300-yard alert always happens.
+Vehicle locations in this demo are simulated so the 500-yard alert always happens.
 
 ## Run locally
 

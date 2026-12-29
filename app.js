@@ -1,8 +1,8 @@
 (() => {
-  const ALERT_YARDS = 300;
+  const ALERT_YARDS = 500;
   const METERS_PER_YARD = 0.9144;
   const ALERT_METERS = ALERT_YARDS * METERS_PER_YARD;
-  const TIME_SCALE = 8;
+  const TIME_SCALE = 4;
   const USER_SPEED = 14 * TIME_SCALE;
   const EMS_SPEED = 20 * TIME_SCALE;
   const EMS_UNIT = {
@@ -75,7 +75,13 @@
   }).addTo(map);
 
   let emsMarker = null;
-  let alertCircle = null;
+  const alertCircle = L.circle([routes.user[0].lat, routes.user[0].lng], {
+    radius: ALERT_METERS,
+    color: "#ff3b30",
+    weight: 2,
+    fillColor: "#ff3b30",
+    fillOpacity: 0.1,
+  }).addTo(map);
   let follow = true;
   let running = false;
   let startedAt = 0;
@@ -95,7 +101,7 @@
   recenterBtn.addEventListener("click", () => {
     follow = true;
     const pose = pointAt(userPath, currentUserMeters());
-    map.setView([pose.lat, pose.lng], 16, { animate: true });
+    map.setView([pose.lat, pose.lng], 15, { animate: true });
   });
 
   function startDemo() {
@@ -111,7 +117,8 @@
     recenterBtn.hidden = false;
     alertBanner.hidden = true;
     hideEms();
-    map.setView([routes.user[0].lat, routes.user[0].lng], 16);
+    updateDriverCircle(routes.user[0]);
+    map.setView([routes.user[0].lat, routes.user[0].lng], 15);
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(tick);
   }
@@ -133,6 +140,7 @@
     maneuverText.textContent = "Start driving";
     userMarker.setLatLng([routes.user[0].lat, routes.user[0].lng]);
     userMarker.setIcon(puckIcon("user", headingAt(userPath, 0)));
+    updateDriverCircle(routes.user[0]);
     map.fitBounds(routeLine.getBounds(), { padding: [80, 80] });
   }
 
@@ -150,6 +158,7 @@
 
     userMarker.setLatLng([user.lat, user.lng]);
     userMarker.setIcon(puckIcon("user", user.heading));
+    updateDriverCircle(user);
 
     if (nearby) {
       showEms(ems, user, distance);
@@ -166,7 +175,7 @@
     updateTrip(userMeters);
 
     if (follow) {
-      map.setView([user.lat, user.lng], 16, { animate: false });
+      map.setView([user.lat, user.lng], 15, { animate: false });
     }
 
     if (userMeters >= userPath.total) {
@@ -183,6 +192,11 @@
     frame = requestAnimationFrame(tick);
   }
 
+  function updateDriverCircle(user) {
+    alertCircle.setLatLng([user.lat, user.lng]);
+    alertCircle.setRadius(ALERT_METERS);
+  }
+
   function showEms(ems, user, distanceMeters) {
     if (!emsMarker) {
       emsMarker = L.marker([ems.lat, ems.lng], {
@@ -193,18 +207,6 @@
     } else {
       emsMarker.setLatLng([ems.lat, ems.lng]);
       emsMarker.setIcon(puckIcon("ems", ems.heading));
-    }
-
-    if (!alertCircle) {
-      alertCircle = L.circle([user.lat, user.lng], {
-        radius: ALERT_METERS,
-        color: "#ff3b30",
-        weight: 1.5,
-        fillColor: "#ff3b30",
-        fillOpacity: 0.08,
-      }).addTo(map);
-    } else {
-      alertCircle.setLatLng([user.lat, user.lng]);
     }
 
     const yards = Math.max(1, Math.round(distanceMeters / METERS_PER_YARD));
@@ -219,10 +221,6 @@
     if (emsMarker) {
       map.removeLayer(emsMarker);
       emsMarker = null;
-    }
-    if (alertCircle) {
-      map.removeLayer(alertCircle);
-      alertCircle = null;
     }
   }
 
